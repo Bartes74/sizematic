@@ -7,9 +7,7 @@ const SMTP_USER = process.env.SMTP_USER || '';
 const SMTP_PASS = process.env.SMTP_PASS || '';
 const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || 'giftfit@localhost.dev';
 const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || 'SecretGiver';
-const SITE_CLAIM = process.env.NEXT_PUBLIC_SITE_CLAIM || 'Niespodzianka w idealnym rozmiarze';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-const LOGO_URL = process.env.NEXT_PUBLIC_LOGO_URL || `${SITE_URL}/logo.svg`;
 
 const transporter = nodemailer.createTransport({
   host: SMTP_HOST,
@@ -53,7 +51,7 @@ export async function sendSecretGiverRequestEmail(payload: SGRequestEmailPayload
     : `${SITE_URL}/public/secret-giver/${payload.token}`;
 
   // Determine message content based on conditions
-  let greeting = 'Cześć!';
+  const greeting = 'Cześć!';
   let messageBody = '';
 
   if (payload.isAnonymous) {
