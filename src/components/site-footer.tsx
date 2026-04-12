@@ -22,7 +22,7 @@ export async function SiteFooter() {
           </a>
         </div>
         <p className="text-xs text-muted-foreground/80">
-          © {new Date().getFullYear()} GiftFit. All rights reserved.
+          © {new Date().getFullYear()} {process.env.NEXT_PUBLIC_SITE_NAME || 'SecretGiver'}. All rights reserved.
         </p>
       </div>
     </footer>

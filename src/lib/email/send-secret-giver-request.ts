@@ -6,8 +6,8 @@ const SMTP_PORT = Number(process.env.SMTP_PORT || 1025);
 const SMTP_USER = process.env.SMTP_USER || '';
 const SMTP_PASS = process.env.SMTP_PASS || '';
 const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || 'giftfit@localhost.dev';
-const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || 'GiftFit';
-const SITE_CLAIM = process.env.NEXT_PUBLIC_SITE_CLAIM || 'Niespodzianka w idealnym rozmiarze!';
+const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || 'SecretGiver';
+const SITE_CLAIM = process.env.NEXT_PUBLIC_SITE_CLAIM || 'Niespodzianka w idealnym rozmiarze';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 const LOGO_URL = process.env.NEXT_PUBLIC_LOGO_URL || `${SITE_URL}/logo.svg`;
 
@@ -56,13 +56,10 @@ export async function sendSecretGiverRequestEmail(payload: SGRequestEmailPayload
   let greeting = 'Cześć!';
   let messageBody = '';
 
-  if (payload.isFromCircleMember && payload.isAnonymous) {
-    messageBody = `Ktoś z Twojego <strong>Kręgu Zaufanych</strong> w ${SITE_NAME} chce kupić Ci prezent-niespodziankę! Potrzebuje Twojego <strong>${categoryLabel}</strong>. Pomóż mu, klikając poniższy przycisk:`;
-  } else if (payload.isAnonymous) {
-    messageBody = `Ktoś z Twoich znajomych używa ${SITE_NAME}, by kupić Ci prezent-niespodziankę! Potrzebuje Twojego <strong>${categoryLabel}</strong>.`;
+  if (payload.isAnonymous) {
+    messageBody = `Ktoś z Twoich znajomych chce kupić Ci prezent-niespodziankę. Potrzebuje Twojego <strong>${categoryLabel}</strong>.`;
   } else if (payload.senderName) {
-    greeting = `Cześć!`;
-    messageBody = `Twój znajomy <strong>${payload.senderName}</strong> używa ${SITE_NAME}, by kupić Ci idealny prezent! Potrzebuje Twojego <strong>${categoryLabel}</strong>.`;
+    messageBody = `<strong>${payload.senderName}</strong> chce kupić Ci idealny prezent. Potrzebuje Twojego <strong>${categoryLabel}</strong>.`;
   }
 
   const subject = payload.isAnonymous
@@ -70,47 +67,55 @@ export async function sendSecretGiverRequestEmail(payload: SGRequestEmailPayload
     : `🎁 ${payload.senderName} prosi o ${categoryLabel}`;
 
   const html = `
-  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#f5f7fa;padding:40px 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#061423;padding:40px 0;font-family:'DM Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
     <tr>
       <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;border-radius:28px;overflow:hidden;box-shadow:0 20px 45px -32px rgba(6,134,239,0.25);">
+        <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="background:#0B1E33;border-radius:16px;overflow:hidden;">
           <tr>
-            <td style="background:#05111b;padding:32px;text-align:center;">
-              <img src="${LOGO_URL}" alt="${SITE_NAME}" height="42" style="display:block;margin:0 auto 16px auto;" />
-              <h1 style="margin:0;color:#ffffff;font-size:24px;font-weight:700;letter-spacing:0.02em;">${SITE_NAME}</h1>
-              <p style="margin:8px 0 0 0;color:#8fa9c5;font-size:14px;">${SITE_CLAIM}</p>
+            <td style="background:#061423;padding:36px 32px;text-align:center;border-bottom:1px solid rgba(155,126,200,0.12);">
+              <p style="margin:0 0 6px 0;color:#D4A843;font-size:11px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;">${SITE_NAME}</p>
+              <h1 style="margin:0;color:#E8E2F0;font-size:26px;font-weight:300;letter-spacing:0.01em;font-family:'Cormorant Garamond','Georgia',serif;">Prośba o rozmiar</h1>
             </td>
           </tr>
           <tr>
-            <td style="padding:32px 40px;color:#101828;font-size:16px;line-height:1.6;">
-              <p style="margin-top:0;">${greeting}</p>
+            <td style="padding:32px 40px;color:#C8C2D4;font-size:15px;line-height:1.7;">
+              <p style="margin-top:0;color:#E8E2F0;">${greeting}</p>
               <p>${messageBody}</p>
               <p style="text-align:center;margin:32px 0;">
-                <a href="${respondUrl}" style="display:inline-block;padding:14px 32px;border-radius:999px;background:#48A9A6;color:#ffffff;text-decoration:none;font-weight:600;box-shadow:0 12px 24px -12px rgba(72,169,166,0.65);">
+                <a href="${respondUrl}" style="display:inline-block;padding:14px 36px;border-radius:14px;background:#9B7EC8;color:#ffffff;text-decoration:none;font-weight:500;font-size:14px;">
                   Podaj rozmiar
                 </a>
               </p>
-              <p style="color:#475467;font-size:14px;">
-                Dostęp do rozmiaru wygaśnie za 48 godzin po udostępnieniu.
-              </p>
+              <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#112840;border-radius:12px;margin:24px 0;">
+                <tr>
+                  <td style="padding:16px 20px;color:#9B95A8;font-size:13px;line-height:1.5;">
+                    <span style="color:#D4A843;">Uwaga:</span> Nadawca będzie miał dostęp do Twojego rozmiaru przez 48 godzin.
+                  </td>
+                </tr>
+              </table>
               ${!payload.hasAccount ? `
-              <hr style="border:0;border-top:1px solid #e4e7ec;margin:24px 0;" />
-              <p style="color:#475467;font-size:14px;">
-                <strong>Nie masz jeszcze konta?</strong><br/>
-                Załóż darmowe konto ${SITE_NAME}, aby zapisać wszystkie swoje rozmiary i otrzymać własne <strong>2 darmowe 'strzały' Secret Giver</strong>.
-              </p>
-              <p style="text-align:center;">
-                <a href="${SITE_URL}/auth/register" style="display:inline-block;padding:12px 24px;border-radius:999px;border:2px solid #48A9A6;color:#48A9A6;text-decoration:none;font-weight:600;">
-                  Stwórz darmowe konto
-                </a>
-              </p>
+              <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="border-top:1px solid rgba(155,126,200,0.12);margin-top:24px;">
+                <tr>
+                  <td style="padding-top:24px;color:#9B95A8;font-size:13px;line-height:1.6;">
+                    <strong style="color:#E8E2F0;">Nie masz jeszcze konta?</strong><br/>
+                    Zapisz wszystkie swoje rozmiary w jednym miejscu. Otrzymaj <strong style="color:#E8E2F0;">2 darmowe pytania</strong> o rozmiar po rejestracji.
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding-top:16px;text-align:center;">
+                    <a href="${SITE_URL}/auth/register" style="display:inline-block;padding:12px 28px;border-radius:14px;border:1px solid rgba(155,126,200,0.3);color:#9B7EC8;text-decoration:none;font-weight:500;font-size:13px;">
+                      Stwórz konto ${SITE_NAME}
+                    </a>
+                  </td>
+                </tr>
+              </table>
               ` : ''}
-              <p style="margin-bottom:0;">Do zobaczenia!<br/>Zespół ${SITE_NAME}</p>
+              <p style="margin-bottom:0;margin-top:28px;color:#9B95A8;font-size:13px;">Do zobaczenia,<br/><span style="color:#E8E2F0;">Zespół ${SITE_NAME}</span></p>
             </td>
           </tr>
           <tr>
-            <td style="background:#f2f4f7;padding:20px 32px;text-align:center;color:#667085;font-size:12px;">
-              Otrzymałeś tę wiadomość, ponieważ ktoś wpisał Twój adres e-mail w serwisie ${SITE_NAME}. Jeśli to pomyłka, po prostu zignoruj tę wiadomość.
+            <td style="background:rgba(6,20,35,0.6);padding:20px 32px;text-align:center;color:#6B6580;font-size:11px;line-height:1.5;">
+              Otrzymałeś tę wiadomość, ponieważ ktoś wpisał Twój adres e-mail w ${SITE_NAME}. Jeśli to pomyłka, zignoruj tę wiadomość.
             </td>
           </tr>
         </table>
@@ -146,32 +151,27 @@ export async function sendSecretGiverApprovedEmail(payload: SGApprovedEmailPaylo
   const subject = `✅ Rozmiar udostępniony! Otrzymałeś dostęp do ${categoryLabel}`;
 
   const html = `
-  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#f5f7fa;padding:40px 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#061423;padding:40px 0;font-family:'DM Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
     <tr>
       <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;border-radius:28px;overflow:hidden;box-shadow:0 20px 45px -32px rgba(6,134,239,0.25);">
+        <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="background:#0B1E33;border-radius:16px;overflow:hidden;">
           <tr>
-            <td style="background:#05111b;padding:32px;text-align:center;">
-              <img src="${LOGO_URL}" alt="${SITE_NAME}" height="42" style="display:block;margin:0 auto 16px auto;" />
-              <h1 style="margin:0;color:#ffffff;font-size:24px;font-weight:700;letter-spacing:0.02em;">${SITE_NAME}</h1>
-              <p style="margin:8px 0 0 0;color:#8fa9c5;font-size:14px;">${SITE_CLAIM}</p>
+            <td style="background:#061423;padding:36px 32px;text-align:center;border-bottom:1px solid rgba(155,126,200,0.12);">
+              <p style="margin:0 0 6px 0;color:#D4A843;font-size:11px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;">${SITE_NAME}</p>
+              <h1 style="margin:0;color:#E8E2F0;font-size:26px;font-weight:300;letter-spacing:0.01em;font-family:'Cormorant Garamond','Georgia',serif;">Rozmiar udostępniony</h1>
             </td>
           </tr>
           <tr>
-            <td style="padding:32px 40px;color:#101828;font-size:16px;line-height:1.6;">
-              <p style="margin-top:0;">Świetna wiadomość!</p>
-              <p>Otrzymałeś rozmiar od <strong>${payload.recipientIdentifier}</strong>!</p>
-              <p>Twoja prośba o <strong>${categoryLabel}</strong> została zaakceptowana. Masz teraz dostęp do tego rozmiaru przez <strong>${expiresIn} godzin</strong>.</p>
+            <td style="padding:32px 40px;color:#C8C2D4;font-size:15px;line-height:1.7;">
+              <p style="margin-top:0;color:#E8E2F0;">Świetna wiadomość</p>
+              <p><strong style="color:#E8E2F0;">${payload.recipientIdentifier}</strong> udostępnił Ci rozmiar.</p>
+              <p>Twoja prośba o <strong style="color:#E8E2F0;">${categoryLabel}</strong> została zaakceptowana. Masz dostęp przez <strong style="color:#D4A843;">${expiresIn} godzin</strong>.</p>
               <p style="text-align:center;margin:32px 0;">
-                <a href="${dashboardUrl}" style="display:inline-block;padding:14px 32px;border-radius:999px;background:#48A9A6;color:#ffffff;text-decoration:none;font-weight:600;box-shadow:0 12px 24px -12px rgba(72,169,166,0.65);">
+                <a href="${dashboardUrl}" style="display:inline-block;padding:14px 36px;border-radius:14px;background:#9B7EC8;color:#ffffff;text-decoration:none;font-weight:500;font-size:14px;">
                   Zobacz rozmiar
                 </a>
               </p>
-              <p style="color:#475467;font-size:14px;">
-                <strong>Chcesz mieć ten rozmiar na stałe?</strong><br/>
-                Zaproś Odbiorcę do swojego Kręgu Zaufanych. Będziecie mogli na stałe udostępniać sobie rozmiary i Listy Marzeń, bez ponownego pytania.
-              </p>
-              <p style="margin-bottom:0;">Powodzenia w zakupach!<br/>Zespół ${SITE_NAME}</p>
+              <p style="margin-bottom:0;margin-top:28px;color:#9B95A8;font-size:13px;">Powodzenia w zakupach,<br/><span style="color:#E8E2F0;">Zespół ${SITE_NAME}</span></p>
             </td>
           </tr>
         </table>
@@ -204,25 +204,28 @@ export async function sendSecretGiverRejectedEmail(payload: SGRejectedEmailPaylo
   const subject = `❌ Prośba odrzucona - ${categoryLabel}`;
 
   const html = `
-  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#f5f7fa;padding:40px 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#061423;padding:40px 0;font-family:'DM Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
     <tr>
       <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;border-radius:28px;overflow:hidden;box-shadow:0 20px 45px -32px rgba(6,134,239,0.25);">
+        <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="background:#0B1E33;border-radius:16px;overflow:hidden;">
           <tr>
-            <td style="background:#05111b;padding:32px;text-align:center;">
-              <img src="${LOGO_URL}" alt="${SITE_NAME}" height="42" style="display:block;margin:0 auto 16px auto;" />
-              <h1 style="margin:0;color:#ffffff;font-size:24px;font-weight:700;letter-spacing:0.02em;">${SITE_NAME}</h1>
-              <p style="margin:8px 0 0 0;color:#8fa9c5;font-size:14px;">${SITE_CLAIM}</p>
+            <td style="background:#061423;padding:36px 32px;text-align:center;border-bottom:1px solid rgba(155,126,200,0.12);">
+              <p style="margin:0 0 6px 0;color:#D4A843;font-size:11px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;">${SITE_NAME}</p>
+              <h1 style="margin:0;color:#E8E2F0;font-size:26px;font-weight:300;letter-spacing:0.01em;font-family:'Cormorant Garamond','Georgia',serif;">Prośba odrzucona</h1>
             </td>
           </tr>
           <tr>
-            <td style="padding:32px 40px;color:#101828;font-size:16px;line-height:1.6;">
-              <p style="margin-top:0;">Niestety...</p>
-              <p>Użytkownik <strong>${payload.recipientIdentifier}</strong> odrzucił Twoją prośbę o <strong>${categoryLabel}</strong>.</p>
-              <p style="color:#475467;font-size:14px;">
-                Twoja darmowa pula Secret Giver nie została zwrócona.
-              </p>
-              <p style="margin-bottom:0;">Zespół ${SITE_NAME}</p>
+            <td style="padding:32px 40px;color:#C8C2D4;font-size:15px;line-height:1.7;">
+              <p style="margin-top:0;color:#9B95A8;">Niestety</p>
+              <p><strong style="color:#E8E2F0;">${payload.recipientIdentifier}</strong> odrzucił Twoją prośbę o <strong style="color:#E8E2F0;">${categoryLabel}</strong>.</p>
+              <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#112840;border-radius:12px;margin:20px 0;">
+                <tr>
+                  <td style="padding:16px 20px;color:#9B95A8;font-size:13px;">
+                    Wykorzystana pula Secret Giver nie została zwrócona.
+                  </td>
+                </tr>
+              </table>
+              <p style="margin-bottom:0;color:#9B95A8;font-size:13px;"><span style="color:#E8E2F0;">Zespół ${SITE_NAME}</span></p>
             </td>
           </tr>
         </table>
@@ -262,25 +265,28 @@ export async function sendSecretGiverExpiredEmail(payload: SGExpiredEmailPayload
     : `Twój czasowy dostęp do <strong>${categoryLabel}</strong> od <strong>${payload.recipientIdentifier}</strong> wygasł po 48 godzinach.`;
 
   const html = `
-  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#f5f7fa;padding:40px 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#061423;padding:40px 0;font-family:'DM Sans','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
     <tr>
       <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;border-radius:28px;overflow:hidden;box-shadow:0 20px 45px -32px rgba(6,134,239,0.25);">
+        <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="background:#0B1E33;border-radius:16px;overflow:hidden;">
           <tr>
-            <td style="background:#05111b;padding:32px;text-align:center;">
-              <img src="${LOGO_URL}" alt="${SITE_NAME}" height="42" style="display:block;margin:0 auto 16px auto;" />
-              <h1 style="margin:0;color:#ffffff;font-size:24px;font-weight:700;letter-spacing:0.02em;">${SITE_NAME}</h1>
-              <p style="margin:8px 0 0 0;color:#8fa9c5;font-size:14px;">${SITE_CLAIM}</p>
+            <td style="background:#061423;padding:36px 32px;text-align:center;border-bottom:1px solid rgba(155,126,200,0.12);">
+              <p style="margin:0 0 6px 0;color:#D4A843;font-size:11px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;">${SITE_NAME}</p>
+              <h1 style="margin:0;color:#E8E2F0;font-size:26px;font-weight:300;letter-spacing:0.01em;font-family:'Cormorant Garamond','Georgia',serif;">Prośba wygasła</h1>
             </td>
           </tr>
           <tr>
-            <td style="padding:32px 40px;color:#101828;font-size:16px;line-height:1.6;">
-              <p style="margin-top:0;">Twoja prośba wygasła</p>
+            <td style="padding:32px 40px;color:#C8C2D4;font-size:15px;line-height:1.7;">
+              <p style="margin-top:0;color:#9B95A8;">Niestety</p>
               <p>${message}</p>
-              <p style="color:#475467;font-size:14px;">
-                Twoja darmowa pula Secret Giver nie została zwrócona.
-              </p>
-              <p style="margin-bottom:0;">Zespół ${SITE_NAME}</p>
+              <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#112840;border-radius:12px;margin:20px 0;">
+                <tr>
+                  <td style="padding:16px 20px;color:#9B95A8;font-size:13px;">
+                    Wykorzystana pula Secret Giver nie została zwrócona.
+                  </td>
+                </tr>
+              </table>
+              <p style="margin-bottom:0;color:#9B95A8;font-size:13px;"><span style="color:#E8E2F0;">Zespół ${SITE_NAME}</span></p>
             </td>
           </tr>
         </table>

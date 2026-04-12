@@ -1311,21 +1311,21 @@
       "securePaymentNote": "Wszystkie płatności są bezpieczne i szyfrowane przez Stripe",
       "products": {
         "sg_5_pack": {
-          "name": "5 Strzałów SG",
+          "name": "5 pytań",
           "price": "{amount}",
-          "description": "Jednorazowy pakiet 5 próśb Secret Giver",
-          "badge": "Najczęstszy wybór"
+          "description": "Jednorazowy pakiet 5 pytań o rozmiar",
+          "badge": ""
         },
         "premium_yearly": {
           "name": "Premium - Roczny",
           "price": "{amount} / rok",
-          "description": "Nielimitowane SG i Kręgi + wszystkie funkcje Premium",
-          "badge": "Najlepsza opcja!"
+          "description": "3 pytania miesięcznie + przyszłe usługi",
+          "badge": "Najlepsza opcja"
         },
         "premium_monthly": {
           "name": "Premium - Miesięczny",
           "price": "{amount} / miesiąc",
-          "description": "Nielimitowane SG i Kręgi + wszystkie funkcje Premium"
+          "description": "3 pytania miesięcznie + przyszłe usługi"
         }
       },
       "errors": {

@@ -206,9 +206,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if they are in trusted circle
+    // Check if they are in trusted circle (skipped in standalone SecretGiver mode)
     let isFromCircleMember = false;
-    if (recipientProfile) {
+    const skipTrustedCircle = process.env.SKIP_TRUSTED_CIRCLE_CHECK === 'true';
+    if (!skipTrustedCircle && recipientProfile) {
       const { data: membership } = await admin
         .from('trusted_circle_memberships')
         .select('id')
